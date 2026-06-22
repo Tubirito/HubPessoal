@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hub — Seu espaço pessoal organizado</title>
+
+<!-- Dexie.js via CDN para persistência permanente em IndexedDB -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dexie/3.2.4/dexie.min.js"></script>
+
+<!-- Prism.js via CDN para realce de sintaxe na aba Programação -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-go.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-rust.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-ruby.min.js"></script>
+
+<!-- Fontes: Sora para títulos (geométrica, com personalidade), Inter para corpo/UI, JetBrains Mono para código -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     TOKENS — paleta, tipografia e variáveis de layout
+     ============================================================ */
+  :root{
+    --bg-base: #0a0a12;
+    --bg-deep: #120a22;
+    --purple-900: #1a1230;
+    --purple-700: #3d2a6b;
+    --purple-500: #8b5cf6;
+    --purple-400: #a78bfa;
+    --pink-500: #ec4899;
+    --pink-400: #f472b6;
+    --text-main: #ecebf5;
+    --text-dim: #a8a3c0;
+    --text-faint: #6f6a8c;
+    --glass-bg: rgba(255,255,255,0.045);
+    --glass-bg-strong: rgba(255,255,255,0.07);
+    --glass-border: rgba(255,255,255,0.09);
+    --danger: #f87171;
+    --success: #34d399;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 9px;
+    --font-display: 'Sora', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --sidebar-w: 230px;
+    --cal-today: #34d399;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  /* Classe utilitária: impede seleção de texto via mouse/teclado.
+     Importante: nunca aplicada em input/textarea, para não quebrar a edição de formulários. */
+  .no-select{
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+
+  html, body{
+    width:100%; height:100%;
+    background: var(--bg-base);
+    font-family: var(--font-body);
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  ::selection{ background: var(--purple-500); color:#fff; }
+
+  /* Scrollbar discreta */
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+  ::-webkit-scrollbar-thumb{ background: var(--purple-700); border-radius:8px; }
+  ::-webkit-scrollbar-thumb:hover{ background: var(--purple-500); }
+
+  button{ font-family: inherit; cursor:pointer; }
+  a{ color:inherit; }
+  input, textarea{ font-family: inherit; }
+
+  :focus-visible{
+    outline: 2px solid var(--pink-400);
+    outline-offset: 2px;
+  }
+
+  /* ============================================================
+     LANDING PAGE
+     ============================================================ */
+  #landing{
+    position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(139,92,246,0.25), transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(236,72,153,0.20), transparent 45%),
+      linear-gradient(160deg, var(--bg-deep) 0%, var(--purple-900) 45%, #1d0f33 75%, var(--bg-base) 100%);
+    z-index: 100;
+    text-align:center;
+    padding: 24px;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+
+  #landing.hidden{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition: opacity .15s ease, visibility .15s ease;
+  }
+
+  /* ============================================================
+     PORTAS DE TRANSIÇÃO — duas paredes sólidas que se encontram
+     no centro em diagonal (efeito "V") e depois se abrem de forma
+     fluida, revelando o dashboard já carregado por trás.
+     ============================================================ */
+  #doorTransition{
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: none;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  #doorTransition.active{ display: block; }
+
+  .door{
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    width: 56%;
+    background: #2a1a4d; /* roxo sólido, sem gradiente — visual limpo e direto */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 1.05s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+  }
+
+  /* Corte diagonal sutil na borda interna de cada porta, criando o efeito
+     de "V" no encontro central — sutil, não um zigue-zague exagerado */
+  .door-left{
+    left: 0;
+    justify-content: flex-end;
+    padding-right: 8vw;
+    transform: translateX(-100%) skewX(0deg);
+    clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+  }
+  .door-right{
+    right: 0;
+    justify-content: flex-start;
+    padding-left: 8vw;
+    transform: translateX(100%) skewX(0deg);
+    clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* Estado "fechado": as portas deslizam das laterais até se encontrarem
+     no centro, formando a parede dupla sólida */
+  #doorTransition.active:not(.open) .door-left{ transform: translateX(0); }
+  #doorTransition.active:not(.open) .door-right{ transform: translateX(0); }
+
+  /* Estado "aberto": cada porta sai totalmente da tela para seu lado,
+     com uma curva fluida (acelera no meio, suaviza no final) */
+  #doorTransition.open .door-left{ transform: translateX(-100%); }
+  #doorTransition.open .door-right{ transform: translateX(100%); }
+
+  .door-logo{
+    display:flex; align-items:center; gap:10px;
+    font-family: var(--font-display);
+    font-weight:800;
+    font-size: 26px;
+    color: #fff;
+    opacity: 0;
+    letter-spacing: -0.02em;
+    transition: opacity .4s ease;
+    transition-delay: .35s;
+  }
+  #doorTransition.active:not(.open) .door-logo{ opacity: 0.92; }
+  .door-logo .dot{
+    width:11px; height:11px; border-radius:50%;
+    background: linear-gradient(135deg, var(--purple-500), var(--pink-500));
+    box-shadow: 0 0 16px var(--pink-500);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .door{ transition: none; }
+  }
+
+  /* Constelação de pontos sutis ao fundo — atmosfera, não decoração vazia */
+  #landing .stars{
+    position:absolute; inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 15% 30%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 65% 15%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.45), transparent),
+      radial-gradient(2px 2px at 35% 70%, rgba(255,255,255,0.35), transparent),
+      radial-gradient(1px 1px at 90% 85%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1.5px 1.5px at 50% 50%, rgba(255,255,255,0.3), transparent);
+    background-size: 100% 100%;
+    pointer-events:none;
+  }
+
+  .landing-content{ position:relative; z-index:2; max-width: 640px; }
+
+  .landing-eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:13px; letter-spacing:0.12em; text-transform:uppercase;
+    color: var(--purple-400);
+    font-weight:600;
+    margin-bottom: 28px;
+    opacity:0;
+    animation: fadeUp .7s ease forwards;
+    animation-delay: .05s;
+  }
+  .landing-eyebrow::before{
+    content:''; width:6px; height:6px; border-radius:50%;
+    background: var(--pink-500);
+    box-shadow: 0 0 12px var(--pink-500);
+  }
+
+  #landing h1{
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(64px, 14vw, 132px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #ffffff 10%, var(--purple-400) 55%, var(--pink-400) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity:0;
+    animation: fadeUp .8s ease forwards;
+    animation-delay: .15s;
+  }
+
+  #landing .subtitle{
+    margin-top: 18px;
+    font-size: clamp(16px, 2.4vw, 19px);
+    color: var(--text-dim);
+    font-weight: 500;
+    opacity:0;
+    animation: fadeUp .8s ease forwards;
+    animation-delay: .3s;
+  }
+
+  #landing .start-btn{
+    margin-top: 48px;
+    padding: 18px 52px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--purple-500), var(--pink-500));
+    box-shadow: 0 8px 30px -6px rgba(139,92,246,0.55), 0 0 0 1px rgba(255,255,255,0.08) inset;
+    transition: transform .25s ease, box-shadow .25s ease;
+    opacity:0;
+    animation: fadeUp .8s ease forwards;
+    animation-delay: .45s;
+    letter-spacing: 0.01em;
+  }
+  #landing .start-btn:hover{
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 14px 40px -6px rgba(236,72,153,0.55), 0 0 0 1px rgba(255,255,255,0.12) inset;
+  }
+  #landing .start-btn:active{ transform: translateY(0) scale(0.99); }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(16px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* ============================================================
+     APP SHELL
+     ============================================================ */
+  #app{
+    display:none;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(139,92,246,0.10), transparent 40%),
+      radial-gradient(circle at 90% 100%, rgba(236,72,153,0.08), transparent 40%),
+      var(--bg-base);
+  }
+  #app.visible{ display:flex; }
+
+  /* ---------- Sidebar ---------- */
+  #sidebar{
+    width: var(--sidebar-w);
+    flex-shrink:0;
+    min-height:100vh;
+    background: rgba(18,12,30,0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid var(--glass-border);
+    display:flex;
+    flex-direction:column;
+    padding: 28px 18px;
+    position: sticky;
+    top:0;
+    align-self:flex-start;
+    height:100vh;
+    z-index: 20;
+  }
+
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family: var(--font-display);
+    font-weight:800;
+    font-size: 24px;
+    padding: 0 8px 28px 8px;
+    letter-spacing: -0.02em;
+  }
+  .logo .dot{
+    width:10px; height:10px; border-radius:50%;
+    background: linear-gradient(135deg, var(--purple-500), var(--pink-500));
+    box-shadow: 0 0 14px var(--pink-500);
+  }
+
+  .nav-group{ display:flex; flex-direction:column; gap:4px; }
+
+  .nav-link{
+    display:flex; align-items:center; gap:12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    background: transparent;
+    border:none;
+    font-size:14.5px;
+    font-weight:600;
+    text-align:left;
+    width:100%;
+    transition: background .2s ease, color .2s ease;
+  }
+  .nav-link svg{ width:18px; height:18px; flex-shrink:0; opacity:0.85; }
+  .nav-link:hover{ background: var(--glass-bg); color: var(--text-main); }
+  .nav-link.active{
+    background: linear-gradient(135deg, rgba(139,92,246,0.22), rgba(236,72,153,0.16));
+    color:#fff;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06) inset;
+  }
+
+  .sidebar-footer{
+    margin-top:auto;
+    padding: 14px 10px 4px;
+    font-size:12px;
+    color: var(--text-faint);
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sidebar-footer-text{ line-height: 1.4; }
+
+  .sidebar-data-actions{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sidebar-data-btn{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-dim);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: .2s ease;
+  }
+  .sidebar-data-btn svg{ width: 14px; height: 14px; flex-shrink: 0; opacity: 0.85; }
+  .sidebar-data-btn:hover{ color: #fff; background: var(--glass-bg-strong); border-color: rgba(255,255,255,0.2); }
+
+  /* ---------- Main area ---------- */
+  #main{
+    flex:1;
+    padding: 40px 48px 60px;
+    min-width:0;
+  }
+
+  .page{ display:none; animation: fadeUp .4s ease; }
+  .page.active{ display:block; }
+
+  .page-header{ margin-bottom: 32px; }
+  .page-title{
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: 32px;
+    letter-spacing:-0.01em;
+  }
+  .page-subtitle{
+    color: var(--text-dim);
+    font-size:15px;
+    margin-top:6px;
+  }
+
+  /* ---------- Glass card base ---------- */
+  .glass{
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* ---------- Dashboard ---------- */
+  .dash-grid{
+    display:grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 22px;
+  }
+  @media (max-width: 880px){ .dash-grid{ grid-template-columns: 1fr; } }
+
+  .clock-card{
+    padding: 36px;
+    display:flex; flex-direction:column; justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .clock-card::before{
+    content:'';
+    position:absolute; top:-40%; right:-20%;
+    width:240px; height:240px;
+    background: radial-gradient(circle, rgba(236,72,153,0.18), transparent 70%);
+    pointer-events:none;
+  }
+  .clock-label{
+    font-size:13px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase;
+    color: var(--purple-400);
+    margin-bottom:14px;
+  }
+  .clock-time{
+    font-family: var(--font-display);
+    font-weight:800;
+    font-size: clamp(48px, 6vw, 72px);
+    letter-spacing: -0.02em;
+    line-height:1;
+    background: linear-gradient(135deg, #fff, var(--purple-400));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-date{
+    margin-top:10px;
+    color: var(--text-dim);
+    font-size:15px;
+    text-transform:capitalize;
+  }
+
+  .greeting-card{
+    padding:36px;
+    display:flex; flex-direction:column; gap:16px; justify-content:center;
+    position: relative;
+  }
+
+  /* Splash text estilo Minecraft: amarelo, itálico, levemente rotacionado, com "respiração" sutil */
+  .splash-text{
+    align-self: flex-start;
+    color: #fde047;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 14.5px;
+    font-style: italic;
+    letter-spacing: 0.01em;
+    transform: rotate(-4deg);
+    text-shadow: 0 0 14px rgba(253,224,71,0.45), 0 2px 0 rgba(0,0,0,0.25);
+    animation: splashPulse 1.6s ease-in-out infinite;
+    transform-origin: left center;
+    margin-bottom: -2px;
+    user-select: none;
+  }
+  @keyframes splashPulse{
+    0%, 100%{ transform: rotate(-4deg) scale(1); }
+    50%{ transform: rotate(-4deg) scale(1.07); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .splash-text{ animation: none; }
+  }
+  .greeting-card h2{
+    font-family: var(--font-display);
+    font-size:26px;
+    font-weight:700;
+  }
+  .greeting-card p{ color: var(--text-dim); font-size:14.5px; line-height:1.6; }
+  .stat-row{ display:flex; gap:14px; margin-top:6px; flex-wrap:wrap; }
+  .stat-pill{
+    flex:1;
+    min-width: 110px;
+    background: var(--glass-bg-strong);
+    border:1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .stat-pill .num{
+    font-family:var(--font-display); font-weight:800; font-size:24px;
+    color:#fff;
+  }
+  .stat-pill .lbl{ font-size:12px; color:var(--text-faint); margin-top:2px; }
+
+  .activity-card{ margin-top:22px; padding:28px; }
+  .activity-card .card-title{
+    display:flex; align-items:center; justify-content:between; gap:8px;
+    font-family: var(--font-display);
+    font-weight:700; font-size:18px;
+    margin-bottom: 18px;
+  }
+  .card-title-row{ display:flex; align-items:center; justify-content:space-between; }
+  .clear-btn{
+    background:none; border:none; color:var(--text-faint); font-size:13px;
+    font-weight:600; padding:6px 10px; border-radius:8px; transition:.2s;
+  }
+  .clear-btn:hover{ color: var(--danger); background: rgba(248,113,113,0.1); }
+
+  /* ---------- Backup (exportar/importar) ---------- */
+  .backup-card{ margin-top:22px; padding:28px; }
+  .backup-text{
+    color: var(--text-dim);
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 4px 0 18px;
+  }
+  .backup-actions{ display:flex; gap:12px; flex-wrap:wrap; }
+  .backup-btn{ display:flex; align-items:center; gap:8px; }
+
+  .activity-list{ display:flex; flex-direction:column; gap:2px; max-height: 360px; overflow-y:auto; padding-right:4px; }
+  .activity-item{
+    display:flex; align-items:flex-start; gap:12px;
+    padding: 12px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 14px;
+    animation: fadeUp .35s ease;
+  }
+  .activity-item:last-child{ border-bottom:none; }
+  .activity-icon{
+    width:30px; height:30px; border-radius:9px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px;
+    background: rgba(139,92,246,0.15);
+  }
+  .activity-icon.note{ background: rgba(139,92,246,0.18); }
+  .activity-icon.link{ background: rgba(236,72,153,0.18); }
+  .activity-icon.code{ background: rgba(96,165,250,0.18); }
+  .activity-icon.event{ background: rgba(251,191,36,0.16); }
+  .activity-icon.system{ background: rgba(52,211,153,0.15); }
+  .activity-text{ color: var(--text-main); }
+  .activity-time{ font-size:12px; color: var(--text-faint); margin-top:2px; }
+
+  .empty-state{
+    text-align:center; padding: 36px 12px; color: var(--text-faint); font-size:14px;
+  }
+  .empty-state .icon{ font-size:30px; margin-bottom:10px; opacity:0.6; }
+
+  /* ---------- Buttons ---------- */
+  .btn-primary{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 12px 22px;
+    border-radius: 12px;
+    border:none;
+    color:#fff;
+    font-weight:700;
+    font-size:14px;
+    background: linear-gradient(135deg, var(--purple-500), var(--pink-500));
+    box-shadow: 0 6px 20px -4px rgba(139,92,246,0.45);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 10px 26px -4px rgba(236,72,153,0.5); }
+  .btn-primary:active{ transform: translateY(0); }
+
+  .btn-ghost{
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-dim);
+    font-weight:600;
+    font-size:14px;
+    transition: .2s ease;
+  }
+  .btn-ghost:hover{ color:#fff; border-color: rgba(255,255,255,0.2); }
+
+  .icon-btn{
+    width:34px; height:34px;
+    border-radius:9px;
+    border:1px solid var(--glass-border);
+    background: var(--glass-bg);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--text-dim);
+    font-size:14px;
+    transition:.2s;
+  }
+  .icon-btn:hover{ color:#fff; background: var(--glass-bg-strong); }
+  .icon-btn.danger:hover{ color: var(--danger); border-color: rgba(248,113,113,0.4); }
+
+  /* ---------- Notes & Links pages ---------- */
+  .toolbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; gap:12px; flex-wrap:wrap; }
+  .search-input{
+    flex:1; max-width: 320px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    border:1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-main);
+    font-size: 14px;
+  }
+  .search-input::placeholder{ color: var(--text-faint); }
+  .search-input:focus{ border-color: var(--purple-500); }
+
+  .grid-list{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .item-card{
+    padding: 22px;
+    display:flex; flex-direction:column; gap:10px;
+    transition: transform .2s ease, border-color .2s ease;
+    position:relative;
+  }
+  .item-card:hover{ transform: translateY(-3px); border-color: rgba(139,92,246,0.4); }
+
+  .item-card .item-title{
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size:16px;
+    word-break: break-word;
+    padding-right: 70px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .item-card .item-body{
+    color: var(--text-dim);
+    font-size:13.5px;
+    line-height:1.55;
+    max-height: 90px;
+    overflow:hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .item-card .item-meta{ font-size:11.5px; color: var(--text-faint); margin-top:4px; }
+  .item-card .item-actions{
+    position:absolute; top:18px; right:18px;
+    display:flex; gap:6px;
+  }
+  .item-card .link-url{
+    color: var(--pink-400);
+    font-size: 13px;
+    word-break: break-all;
+    text-decoration:none;
+  }
+  .item-card .link-url:hover{ text-decoration: underline; }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background: rgba(8,5,16,0.65);
+    backdrop-filter: blur(4px);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-overlay.visible{ display:flex; animation: fadeUp .25s ease; }
+
+  .modal-box{
+    width: 100%; max-width: 460px;
+    background: linear-gradient(160deg, rgba(30,18,48,0.97), rgba(18,12,30,0.97));
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6);
+  }
+  .modal-box h3{
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight:700;
+    margin-bottom: 20px;
+  }
+  .field{ margin-bottom: 16px; }
+  .field label{
+    display:block; font-size:12.5px; font-weight:600; color: var(--text-dim);
+    margin-bottom:7px; text-transform:uppercase; letter-spacing:0.04em;
+  }
+  .field input, .field textarea{
+    width:100%;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-main);
+    font-size: 14.5px;
+    resize: vertical;
+  }
+  .field textarea{ min-height: 120px; line-height:1.5; }
+  .field input:focus, .field textarea:focus{ border-color: var(--purple-500); }
+  .field-error{ color: var(--danger); font-size:12.5px; margin-top:6px; display:none; }
+  .field-error.visible{ display:block; }
+
+  .modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top: 22px; }
+
+  /* ---------- Toast ---------- */
+  #toast-container{
+    position:fixed; bottom:24px; right:24px;
+    display:flex; flex-direction:column; gap:10px;
+    z-index: 300;
+  }
+  .toast{
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: rgba(24,16,40,0.95);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 14px 40px -10px rgba(0,0,0,0.5);
+    font-size: 13.5px;
+    font-weight:600;
+    display:flex; align-items:center; gap:10px;
+    animation: toastIn .3s ease;
+    max-width: 320px;
+  }
+  .toast.success{ border-left: 3px solid var(--success); }
+  .toast.error{ border-left: 3px solid var(--danger); }
+  .toast.info{ border-left: 3px solid var(--purple-500); }
+  @keyframes toastIn{ from{ opacity:0; transform: translateX(30px);} to{opacity:1; transform:translateX(0);} }
+
+  /* ---------- Programação ---------- */
+  .code-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  .recommended-section{ margin-bottom: 30px; }
+  .recommended-header{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap: 10px; flex-wrap:wrap;
+    margin-bottom: 14px;
+  }
+  .recommended-title{
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: 17px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .recommended-icon{ font-size:15px; }
+  .recommended-subtitle{ font-size:12px; color: var(--text-faint); }
+
+  .recommended-grid .snippet-card{
+    border-color: rgba(236,72,153,0.22);
+    background: linear-gradient(160deg, rgba(139,92,246,0.07), rgba(236,72,153,0.05));
+  }
+  .recommended-grid .snippet-lang-tag.recommended-tag{
+    background: linear-gradient(135deg, rgba(251,191,36,0.28), rgba(236,72,153,0.22));
+    color: #fde68a;
+  }
+  .recommended-save-btn{
+    font-size: 11.5px;
+    font-weight:700;
+    padding: 5px 11px;
+    border-radius:7px;
+    border:1px solid rgba(255,255,255,0.12);
+    background: rgba(20,14,32,0.85);
+    color: var(--text-dim);
+    transition:.2s;
+  }
+  .recommended-save-btn:hover{ color:#fff; border-color: var(--purple-400); }
+  .recommended-save-btn.saved{ color: var(--success); border-color: var(--success); }
+
+  .recommended-divider{
+    height:1px;
+    background: var(--glass-border);
+    margin: 28px 0;
+  }
+  .snippet-card{
+    padding: 0;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .snippet-header{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap: 10px;
+    padding: 18px 18px 12px;
+  }
+  .snippet-title-wrap{ min-width:0; flex:1; }
+  .snippet-title{
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size:15px;
+    word-break: break-word;
+  }
+  .snippet-lang-tag{
+    display:inline-block;
+    margin-top:6px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(139,92,246,0.25), rgba(236,72,153,0.2));
+    color: var(--purple-400);
+  }
+  .snippet-actions{ display:flex; gap:6px; flex-shrink:0; }
+
+  .snippet-code-wrap{
+    position:relative;
+    margin: 0 14px 16px;
+    border-radius: 12px;
+    overflow:hidden;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: #1a1626;
+  }
+  .snippet-code-wrap pre{
+    margin:0 !important;
+    max-height: 260px;
+    overflow:auto !important;
+    font-size: 12.5px !important;
+    line-height:1.6 !important;
+    font-family: var(--font-mono) !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+  .snippet-code-wrap pre[class*="language-"]{
+    background: #1a1626 !important;
+    padding: 14px !important;
+  }
+  .snippet-copy-btn{
+    position:absolute; top:8px; right:8px;
+    padding: 5px 11px;
+    font-size:11.5px;
+    font-weight:700;
+    border-radius:7px;
+    border:1px solid rgba(255,255,255,0.12);
+    background: rgba(20,14,32,0.85);
+    color: var(--text-dim);
+    backdrop-filter: blur(6px);
+    transition:.2s;
+  }
+  .snippet-copy-btn:hover{ color:#fff; border-color: var(--purple-400); }
+  .snippet-copy-btn.copied{ color: var(--success); border-color: var(--success); }
+
+  .snippet-meta{
+    padding: 0 18px 16px;
+    font-size: 11.5px;
+    color: var(--text-faint);
+  }
+
+  /* Modal de código precisa ser maior que o modal padrão */
+  .modal-box.modal-code{
+    max-width: 720px;
+  }
+  .code-textarea{
+    width:100%;
+    min-height: 280px;
+    padding: 14px 16px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: #14101e;
+    color: #e4e1f0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height:1.6;
+    resize: vertical;
+    tab-size: 2;
+    white-space: pre;
+  }
+  .code-textarea:focus{ border-color: var(--purple-500); }
+
+  .field-row{ display:flex; gap:14px; }
+  .field-row .field{ flex:1; }
+
+  select.lang-select{
+    width:100%;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-main);
+    font-size: 14.5px;
+    appearance:none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a3c0' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;
+    background-position: right 12px center;
+    background-size: 18px;
+  }
+  select.lang-select:focus{ border-color: var(--purple-500); }
+  select.lang-select option{ background: #1a1230; color: #fff; }
+
+  /* ---------- Calendário ---------- */
+  .calendar-layout{
+    display:grid;
+    grid-template-columns: 1fr 300px;
+    gap: 22px;
+    align-items:flex-start;
+  }
+  @media (max-width: 980px){ .calendar-layout{ grid-template-columns: 1fr; } }
+
+  .calendar-card{ padding: 26px; }
+  .calendar-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 20px;
+  }
+  .calendar-month-label{
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: 20px;
+    text-transform: capitalize;
+  }
+  .calendar-nav-btns{ display:flex; gap:8px; }
+
+  .calendar-weekdays{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .calendar-weekdays span{
+    text-align:center;
+    font-size:11.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color: var(--text-faint);
+    padding: 4px 0;
+  }
+
+  .calendar-grid{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .calendar-day{
+    aspect-ratio: 1 / 0.85;
+    min-height: 64px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,0.025);
+    padding: 8px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap: 4px;
+    cursor:pointer;
+    transition: background .2s ease, border-color .2s ease;
+    position:relative;
+  }
+  .calendar-day:hover{ background: var(--glass-bg-strong); border-color: var(--glass-border); }
+  .calendar-day.empty{ cursor:default; background:transparent; pointer-events:none; }
+  .calendar-day.today{ border-color: var(--cal-today); box-shadow: 0 0 0 1px rgba(52,211,153,0.25) inset; }
+  .calendar-day.selected{ background: linear-gradient(135deg, rgba(139,92,246,0.22), rgba(236,72,153,0.16)); border-color: var(--purple-500); }
+  .calendar-day .day-num{
+    font-size: 13px;
+    font-weight:700;
+    color: var(--text-main);
+  }
+  .calendar-day.today .day-num{ color: var(--cal-today); }
+  .calendar-day .day-dots{ display:flex; gap:3px; flex-wrap:wrap; margin-top:auto; }
+  .calendar-day .day-dot{
+    width:6px; height:6px; border-radius:50%;
+    background: linear-gradient(135deg, var(--purple-500), var(--pink-500));
+  }
+
+  .calendar-side{
+    padding: 22px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .calendar-side-header{
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .calendar-side-title{
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: 16px;
+    text-transform: capitalize;
+  }
+  .event-list{ display:flex; flex-direction:column; gap:8px; max-height: 420px; overflow-y:auto; }
+  .event-item{
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    font-size: 13.5px;
+  }
+  .event-item .event-dot{
+    width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0;
+    background: linear-gradient(135deg, var(--purple-500), var(--pink-500));
+  }
+  .event-item-body{ flex:1; min-width:0; }
+  .event-item-title{ color: var(--text-main); font-weight:600; word-break:break-word; }
+  .event-item-time{ color: var(--text-faint); font-size:11.5px; margin-top:2px; }
+  .event-item-del{
+    background:none; border:none; color: var(--text-faint); font-size:13px;
+    flex-shrink:0; padding:2px 4px; border-radius:6px; transition:.2s;
+  }
+  .event-item-del:hover{ color: var(--danger); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 760px){
+    #app{ flex-direction:column; }
+    #sidebar{
+      position: fixed; bottom:0; left:0; right:0; top:auto;
+      width:100%; height:auto; min-height:unset;
+      flex-direction:row; align-items:center;
+      padding: 10px 14px;
+      border-right:none;
+      border-top: 1px solid var(--glass-border);
+      z-index: 50;
+      overflow-x:auto;
+    }
+    .logo{ display:none; }
+    .nav-group{ flex-direction:row; flex:1; justify-content:space-around; }
+    .nav-link{ flex-direction:column; gap:4px; font-size:10.5px; padding:8px 7px; text-align:center; white-space:nowrap; }
+    .sidebar-footer{ display:none; }
+    #main{ padding: 28px 18px 110px; }
+    .dash-grid{ gap:16px; }
+    .calendar-day{ min-height: 46px; padding:6px; }
+    .field-row{ flex-direction:column; gap:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     LANDING PAGE
+============================================================ -->
+<section id="landing">
+  <div class="stars"></div>
+  <div class="landing-content">
+    <div class="landing-eyebrow">Espaço pessoal · sempre com você</div>
+    <h1>Hub</h1>
+    <p class="subtitle">Seu espaço pessoal organizado</p>
+    <button class="start-btn" id="startBtn">Iniciar →</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     PORTAS DE TRANSIÇÃO — abrem como duas paredes ao iniciar,
+     revelando o dashboard já carregado por trás
+============================================================ -->
+<div id="doorTransition" aria-hidden="true">
+  <div class="door door-left">
+    <div class="door-logo"><span class="dot"></span> Hub</div>
+  </div>
+  <div class="door door-right">
+    <div class="door-logo"><span class="dot"></span> Hub</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP SHELL
+============================================================ -->
+<div id="app">
+
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div class="logo"><span class="dot"></span> Hub</div>
+    <nav class="nav-group">
+      <button class="nav-link active" data-page="inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        Início
+      </button>
+      <button class="nav-link" data-page="notas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
+        Notas
+      </button>
+      <button class="nav-link" data-page="links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+        Links
+      </button>
+      <button class="nav-link" data-page="programacao">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 9-4 4 4 4"/><path d="m16 9 4 4-4 4"/><path d="M13 5 11 21"/></svg>
+        Programação
+      </button>
+      <button class="nav-link" data-page="calendario">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+        Calendário
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">Dados salvos localmente<br>com IndexedDB</div>
+      <div class="sidebar-data-actions">
+        <button class="sidebar-data-btn" id="exportDataBtn" title="Exportar todos os seus dados para um arquivo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Exportar
+        </button>
+        <button class="sidebar-data-btn" id="importDataBtn" title="Importar dados de um arquivo exportado">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 12 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Importar
+        </button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main id="main">
+
+    <!-- ===================== PÁGINA: INÍCIO ===================== -->
+    <section class="page active" id="page-inicio">
+      <div class="page-header">
+        <div class="page-title" id="greetingTitle">Bem-vindo de volta!</div>
+        <div class="page-subtitle">Aqui está um resumo do seu espaço.</div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="glass clock-card">
+          <div class="clock-label">Agora</div>
+          <div class="clock-time" id="clockTime">00:00:00</div>
+          <div class="clock-date" id="clockDate">—</div>
+        </div>
+
+        <div class="glass greeting-card">
+          <div class="splash-text" id="splashText">Carregando...</div>
+          <h2>Tudo no seu lugar ✨</h2>
+          <p>Suas notas e links ficam guardados com segurança neste navegador, mesmo se você fechar a aba e voltar dias depois.</p>
+          <div class="stat-row">
+            <div class="stat-pill"><div class="num" id="statNotes">0</div><div class="lbl">Notas salvas</div></div>
+            <div class="stat-pill"><div class="num" id="statLinks">0</div><div class="lbl">Links salvos</div></div>
+            <div class="stat-pill"><div class="num" id="statSnippets">0</div><div class="lbl">Códigos salvos</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass activity-card">
+        <div class="card-title-row">
+          <div class="card-title">Atividades Recentes</div>
+          <button class="clear-btn" id="clearActivityBtn">Limpar histórico</button>
+        </div>
+        <div class="activity-list" id="activityList">
+          <!-- preenchido via JS -->
+        </div>
+      </div>
+
+      <div class="glass backup-card">
+        <div class="card-title-row">
+          <div class="card-title">Backup dos dados</div>
+        </div>
+        <p class="backup-text">
+          Seus dados ficam salvos só neste navegador. Para levá-los para outro
+          dispositivo, ou ter uma cópia de segurança, exporte um arquivo e
+          guarde-o — depois é só importar de onde precisar.
+        </p>
+        <div class="backup-actions">
+          <button class="btn-ghost backup-btn" id="exportDataBtnMain">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            Exportar tudo
+          </button>
+          <button class="btn-ghost backup-btn" id="importDataBtnMain">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 15V3m0 12 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            Importar arquivo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PÁGINA: NOTAS ===================== -->
+    <section class="page" id="page-notas">
+      <div class="page-header">
+        <div class="page-title">Notas</div>
+        <div class="page-subtitle">Guarde ideias, lembretes e tudo que precisa lembrar.</div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" id="searchNotes" placeholder="Buscar notas...">
+        <button class="btn-primary" id="newNoteBtn">+ Nova nota</button>
+      </div>
+
+      <div class="grid-list" id="notesGrid"></div>
+    </section>
+
+    <!-- ===================== PÁGINA: LINKS ===================== -->
+    <section class="page" id="page-links">
+      <div class="page-header">
+        <div class="page-title">Links</div>
+        <div class="page-subtitle">Seus endereços favoritos, sempre à mão.</div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" id="searchLinks" placeholder="Buscar links...">
+        <button class="btn-primary" id="newLinkBtn">+ Adicionar link</button>
+      </div>
+
+      <div class="grid-list" id="linksGrid"></div>
+    </section>
+
+    <!-- ===================== PÁGINA: PROGRAMAÇÃO ===================== -->
+    <section class="page" id="page-programacao">
+      <div class="page-header">
+        <div class="page-title">Programação</div>
+        <div class="page-subtitle">Cole e guarde trechos de código, com realce de sintaxe.</div>
+      </div>
+
+      <div class="recommended-section">
+        <div class="recommended-header">
+          <div class="recommended-title">
+            <span class="recommended-icon">✨</span> Recomendados do dia
+          </div>
+          <div class="recommended-subtitle" id="recommendedDateLabel">Atualiza todo dia à meia-noite</div>
+        </div>
+        <div class="code-grid recommended-grid" id="recommendedGrid"></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" id="searchSnippets" placeholder="Buscar códigos...">
+        <button class="btn-primary" id="newSnippetBtn">+ Novo código</button>
+      </div>
+
+      <div class="code-grid" id="snippetsGrid"></div>
+    </section>
+
+    <!-- ===================== PÁGINA: CALENDÁRIO ===================== -->
+    <section class="page" id="page-calendario">
+      <div class="page-header">
+        <div class="page-title">Calendário</div>
+        <div class="page-subtitle">Organize seus compromissos e eventos por dia.</div>
+      </div>
+
+      <div class="calendar-layout">
+        <div class="glass calendar-card">
+          <div class="calendar-nav">
+            <button class="icon-btn" id="prevMonthBtn" aria-label="Mês anterior">‹</button>
+            <div class="calendar-month-label" id="calendarMonthLabel">—</div>
+            <div class="calendar-nav-btns">
+              <button class="btn-ghost" id="todayBtn" title="Voltar para o dia de hoje" style="padding:8px 14px; font-size:12.5px; display:flex; align-items:center; gap:6px;">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" style="flex-shrink:0;"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+                Hoje
+              </button>
+              <button class="icon-btn" id="nextMonthBtn" aria-label="Próximo mês">›</button>
+            </div>
+          </div>
+          <div class="calendar-weekdays">
+            <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="glass calendar-side">
+          <div class="calendar-side-header">
+            <div class="calendar-side-title" id="selectedDayLabel">Hoje</div>
+            <button class="icon-btn" id="addEventBtn" aria-label="Adicionar evento">+</button>
+          </div>
+          <div class="event-list" id="eventList"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     MODAL: NOTA (criar / editar)
+============================================================ -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal-box">
+    <h3 id="noteModalTitle">Nova nota</h3>
+    <input type="hidden" id="noteId">
+    <div class="field">
+      <label for="noteTitle">Título</label>
+      <input type="text" id="noteTitle" placeholder="Ex: Ideias para o projeto" maxlength="120">
+      <div class="field-error" id="noteTitleError">Digite um título para a nota.</div>
+    </div>
+    <div class="field">
+      <label for="noteContent">Conteúdo</label>
+      <textarea id="noteContent" placeholder="Escreva aqui..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="noteCancelBtn">Cancelar</button>
+      <button class="btn-primary" id="noteSaveBtn">Salvar nota</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: LINK (criar / editar)
+============================================================ -->
+<div class="modal-overlay" id="linkModal">
+  <div class="modal-box">
+    <h3 id="linkModalTitle">Novo link</h3>
+    <input type="hidden" id="linkId">
+    <div class="field">
+      <label for="linkTitle">Título</label>
+      <input type="text" id="linkTitle" placeholder="Ex: Documentação do projeto" maxlength="120">
+      <div class="field-error" id="linkTitleError">Digite um título para o link.</div>
+    </div>
+    <div class="field">
+      <label for="linkUrl">URL</label>
+      <input type="text" id="linkUrl" placeholder="https://exemplo.com">
+      <div class="field-error" id="linkUrlError">Digite uma URL válida (ex: https://exemplo.com).</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="linkCancelBtn">Cancelar</button>
+      <button class="btn-primary" id="linkSaveBtn">Salvar link</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: CÓDIGO (criar / editar)
+============================================================ -->
+<div class="modal-overlay" id="snippetModal">
+  <div class="modal-box modal-code">
+    <h3 id="snippetModalTitle">Novo código</h3>
+    <input type="hidden" id="snippetId">
+    <div class="field-row">
+      <div class="field" style="flex:2;">
+        <label for="snippetTitle">Título</label>
+        <input type="text" id="snippetTitle" placeholder="Ex: Função de autenticação" maxlength="120">
+      </div>
+      <div class="field" style="flex:1;">
+        <label for="snippetLang">Linguagem</label>
+        <select id="snippetLang" class="lang-select">
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="jsx">JSX / React</option>
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="csharp">C#</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="php">PHP</option>
+          <option value="ruby">Ruby</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+          <option value="sql">SQL</option>
+          <option value="markup">HTML</option>
+          <option value="css">CSS</option>
+          <option value="json">JSON</option>
+          <option value="yaml">YAML</option>
+          <option value="bash">Bash / Shell</option>
+          <option value="none">Texto simples</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-error" id="snippetTitleError">Digite um título para o código.</div>
+    <div class="field">
+      <label for="snippetCode">Código</label>
+      <textarea id="snippetCode" class="code-textarea" placeholder="Cole seu código aqui..." spellcheck="false"></textarea>
+      <div class="field-error" id="snippetCodeError">Cole ou digite algum código.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="snippetCancelBtn">Cancelar</button>
+      <button class="btn-primary" id="snippetSaveBtn">Salvar código</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: EVENTO DE CALENDÁRIO (criar)
+============================================================ -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal-box">
+    <h3 id="eventModalTitle">Novo evento</h3>
+    <input type="hidden" id="eventDate">
+    <div class="field">
+      <label for="eventTitle">Título</label>
+      <input type="text" id="eventTitle" placeholder="Ex: Reunião com o time" maxlength="120">
+      <div class="field-error" id="eventTitleError">Digite um título para o evento.</div>
+    </div>
+    <div class="field">
+      <label for="eventTime">Horário (opcional)</label>
+      <input type="time" id="eventTime">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="eventCancelBtn">Cancelar</button>
+      <button class="btn-primary" id="eventSaveBtn">Salvar evento</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: CONFIRMAÇÃO DE EXCLUSÃO (genérico)
+============================================================ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="confirmTitle">Excluir item?</h3>
+    <p style="color:var(--text-dim); font-size:14px; line-height:1.6;" id="confirmMessage">
+      Essa ação não pode ser desfeita.
+    </p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="confirmCancelBtn">Cancelar</button>
+      <button class="btn-primary" id="confirmOkBtn" style="background:linear-gradient(135deg,#f87171,#ec4899);">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Container de notificações toast -->
+<div id="toast-container"></div>
+
+<script>
+/* ================================================================
+   HUB PESSOAL — lógica da aplicação
+   Banco de dados: Dexie.js sobre IndexedDB (persistência permanente)
+   ================================================================ */
+'use strict';
+
+/* ---------------------------------------------------------------
+   1. BANCO DE DADOS (Dexie / IndexedDB)
+--------------------------------------------------------------- */
+const db = new Dexie('HubPessoalDB');
+
+// Versão 1 (histórico original): notes, links, activities
+db.version(1).stores({
+  notes:      '++id, title, content, createdAt, updatedAt',
+  links:      '++id, title, url, createdAt',
+  activities: '++id, type, text, createdAt'
+});
+
+// Versão 2: adiciona snippets de código e eventos de calendário.
+// Dexie faz o upgrade automaticamente — quem já tinha dados na v1 não perde nada.
+db.version(2).stores({
+  notes:      '++id, title, content, createdAt, updatedAt',
+  links:      '++id, title, url, createdAt',
+  activities: '++id, type, text, createdAt',
+  snippets:   '++id, title, lang, code, createdAt, updatedAt',
+  events:     '++id, date, time, title, createdAt'
+});
+
+// Limite de itens guardados no histórico de atividades, para não crescer infinitamente
+const MAX_ACTIVITIES = 50;
+
+/* ---------------------------------------------------------------
+   2. UTILITÁRIOS GERAIS
+--------------------------------------------------------------- */
+
+// Formata data/hora em pt-BR de forma legível (ex: "há 2 minutos", ou data completa)
+function formatRelativeTime(date) {
+  const now = new Date();
+  const diffMs = now - date;
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHour = Math.floor(diffMin / 60);
+  const diffDay = Math.floor(diffHour / 24);
+
+  if (diffSec < 10) return 'agora mesmo';
+  if (diffSec < 60) return `há ${diffSec} segundos`;
+  if (diffMin < 60) return `há ${diffMin} ${diffMin === 1 ? 'minuto' : 'minutos'}`;
+  if (diffHour < 24) return `há ${diffHour} ${diffHour === 1 ? 'hora' : 'horas'}`;
+  if (diffDay < 7) return `há ${diffDay} ${diffDay === 1 ? 'dia' : 'dias'}`;
+
+  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatFullDate(date) {
+  return date.toLocaleDateString('pt-BR', {
+    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+  });
+}
+
+// Escapa HTML para evitar injeção ao renderizar conteúdo do usuário
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+
+// Valida URL: aceita com ou sem protocolo, normaliza adicionando https:// se faltar.
+// Rejeita explicitamente outros protocolos (ftp://, javascript:, etc.) por segurança e clareza.
+function normalizeUrl(rawUrl) {
+  let url = rawUrl.trim();
+  if (!url) return null;
+
+  // já tem algum protocolo declarado (ex: "ftp://", "mailto:")?
+  const hasProtocol = /^[a-z][a-z0-9+.-]*:\/\//i.test(url) || /^mailto:/i.test(url);
+  if (hasProtocol && !/^https?:\/\//i.test(url)) {
+    return null; // só aceitamos http/https
+  }
+  if (!hasProtocol) {
+    url = 'https://' + url;
+  }
+
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    // precisa ter pelo menos um domínio com ponto, ex: exemplo.com
+    if (!parsed.hostname.includes('.')) return null;
+    return parsed.href;
+  } catch (e) {
+    return null;
+  }
+}
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success: '✓', error: '✕', info: 'ℹ' };
+  toast.innerHTML = `<span>${icons[type] || ''}</span><span>${escapeHtml(message)}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = 'opacity .3s ease, transform .3s ease';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(30px)';
+    setTimeout(() => toast.remove(), 300);
+  }, 3200);
+}
+
+/* ---------------------------------------------------------------
+   3. REGISTRO DE ATIVIDADES (histórico real de ações do usuário)
+--------------------------------------------------------------- */
+async function logActivity(type, text) {
+  try {
+    await db.activities.add({ type, text, createdAt: new Date() });
+
+    // mantém a tabela com no máximo MAX_ACTIVITIES registros
+    const count = await db.activities.count();
+    if (count > MAX_ACTIVITIES) {
+      const excess = count - MAX_ACTIVITIES;
+      const oldest = await db.activities.orderBy('createdAt').limit(excess).toArray();
+      await db.activities.bulkDelete(oldest.map(a => a.id));
+    }
+    await renderActivities();
+  } catch (err) {
+    console.error('Erro ao registrar atividade:', err);
+  }
+}
+
+async function renderActivities() {
+  const list = document.getElementById('activityList');
+  const activities = await db.activities.orderBy('createdAt').reverse().limit(MAX_ACTIVITIES).toArray();
+
+  if (activities.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🕓</div>
+        Nenhuma atividade ainda. Crie uma nota ou adicione um link para começar.
+      </div>`;
+    return;
+  }
+
+  const iconMap = { note: '📝', link: '🔗', code: '💻', event: '📅', system: '✨' };
+  const classMap = { note: 'note', link: 'link', code: 'code', event: 'event', system: 'system' };
+
+  list.innerHTML = activities.map(act => `
+    <div class="activity-item no-select">
+      <div class="activity-icon ${classMap[act.type] || 'system'}">${iconMap[act.type] || '•'}</div>
+      <div>
+        <div class="activity-text">${escapeHtml(act.text)}</div>
+        <div class="activity-time">${formatRelativeTime(new Date(act.createdAt))}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function updateDashboardStats() {
+  const [notesCount, linksCount, snippetsCount] = await Promise.all([
+    db.notes.count(), db.links.count(), db.snippets.count()
+  ]);
+  document.getElementById('statNotes').textContent = notesCount;
+  document.getElementById('statLinks').textContent = linksCount;
+  document.getElementById('statSnippets').textContent = snippetsCount;
+}
+
+/* ---------------------------------------------------------------
+   4. RELÓGIO EM TEMPO REAL
+--------------------------------------------------------------- */
+function tickClock() {
+  const now = new Date();
+  const time = now.toLocaleTimeString('pt-BR', { hour12: false });
+  document.getElementById('clockTime').textContent = time;
+  document.getElementById('clockDate').textContent = formatFullDate(now);
+}
+
+function updateGreeting() {
+  const hour = new Date().getHours();
+  let text;
+  if (hour < 6) text = 'Trabalhando até tarde? Bem-vindo de volta!';
+  else if (hour < 12) text = 'Bom dia! Bem-vindo de volta!';
+  else if (hour < 18) text = 'Boa tarde! Bem-vindo de volta!';
+  else text = 'Boa noite! Bem-vindo de volta!';
+  document.getElementById('greetingTitle').textContent = text;
+}
+
+/* ---------------------------------------------------------------
+   4.1. SPLASH TEXT — mensagem aleatória estilo Minecraft
+   Sorteia uma frase por sessão: enquanto a aba ficar aberta o texto
+   não muda, mas ao fechar e abrir de novo (nova sessão do navegador)
+   um novo sorteio acontece. Usamos sessionStorage para isso, já que
+   ele é limpo automaticamente quando a aba/navegador é fechado —
+   diferente do localStorage, que persistiria entre sessões.
+--------------------------------------------------------------- */
+const SPLASH_MESSAGES = [
+  'Organizado(a) e orgulhoso(a)!',
+  '100% local, 0% nuvem!',
+  'Seus dados não fogem daqui!',
+  'Feito com café e teimosia!',
+  'Clique em algo, vai.',
+  'Hub aprovado pela ciência!',
+  'Agora com mais abas!',
+  'Zero anúncios, sempre!',
+  'Funciona até offline!',
+  'Seu cantinho digital!',
+  'Sextou? Sempre sextou.',
+  'Construído tijolo por tijolo!',
+  'IndexedDB nunca esquece!',
+  'Mais rápido que café gelado!',
+  'Cada nota no seu lugar!',
+  'Sem login, sem dor de cabeça!',
+  'Organização nível: lendário!',
+  'Tudo salvo, zero estresse!',
+  'Feito para durar!',
+  'Hoje o dia é seu!'
+];
+
+function pickRandomSplash() {
+  // sessionStorage.getItem retorna null se a sessão é nova (aba/navegador foi fechado e reaberto)
+  let splash = sessionStorage.getItem('hub_splash');
+  if (!splash) {
+    splash = SPLASH_MESSAGES[Math.floor(Math.random() * SPLASH_MESSAGES.length)];
+    try {
+      sessionStorage.setItem('hub_splash', splash);
+    } catch (e) {
+      // ambiente sem acesso a sessionStorage (raro) — segue sem persistir, só não troca a cada render
+    }
+  }
+  return splash;
+}
+
+function renderSplashText() {
+  const el = document.getElementById('splashText');
+  if (el) el.textContent = pickRandomSplash();
+}
+
+/* ---------------------------------------------------------------
+   5. NAVEGAÇÃO ENTRE PÁGINAS (SPA simples)
+--------------------------------------------------------------- */
+function goToPage(pageName) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+  document.getElementById(`page-${pageName}`).classList.add('active');
+  document.querySelector(`.nav-link[data-page="${pageName}"]`).classList.add('active');
+}
+
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', () => goToPage(link.dataset.page));
+});
+
+/* ---------------------------------------------------------------
+   6. LANDING -> APP (com transição de "portas" estilo launcher)
+--------------------------------------------------------------- */
+document.getElementById('startBtn').addEventListener('click', async () => {
+  const doorTransition = document.getElementById('doorTransition');
+  const landing = document.getElementById('landing');
+  const app = document.getElementById('app');
+  const startBtn = document.getElementById('startBtn');
+
+  // evita clique duplo disparar a animação duas vezes
+  startBtn.disabled = true;
+
+  const DOOR_CLOSE_MS = 1050; // tempo da transição CSS das portas fechando (ver .door)
+  const HOLD_CLOSED_MS = 320; // pausa com a tela coberta, antes de abrir
+  const DOOR_OPEN_MS = 1050;  // tempo da transição CSS das portas abrindo
+
+  try {
+    // 1) portas entram deslizando das laterais até se encontrarem no centro,
+    // cobrindo a tela por completo (efeito "fechando")
+    doorTransition.classList.add('active');
+    doorTransition.classList.remove('open');
+
+    // força o navegador a registrar o estado inicial (portas fora da tela)
+    // antes de aplicar a transição, senão o CSS pode pular direto pro final
+    void doorTransition.offsetWidth;
+
+    // espera a animação de fechamento terminar de fato
+    await new Promise(resolve => setTimeout(resolve, DOOR_CLOSE_MS));
+
+    // 2) com a tela já totalmente coberta, troca o landing pelo app e carrega
+    // os dados por trás das portas — o usuário não vê esse processo acontecer
+    landing.classList.add('hidden');
+    app.classList.add('visible');
+
+    try {
+      await initApp();
+    } catch (err) {
+      // mesmo que o carregamento dos dados falhe por algum motivo inesperado,
+      // a animação de abertura das portas continua — o usuário nunca fica
+      // travado olhando para uma tela fechada sem explicação.
+      console.error('Erro ao inicializar o app (a transição visual continua mesmo assim):', err);
+    }
+
+    // pequena pausa para reforçar a sensação de "carregando" antes de revelar
+    await new Promise(resolve => setTimeout(resolve, HOLD_CLOSED_MS));
+
+    // 3) portas deslizam para fora, revelando o dashboard já pronto
+    doorTransition.classList.add('open');
+  } finally {
+    // 4) depois que a animação de abertura termina, remove a camada de transição
+    // do fluxo. O 'finally' garante que isso roda mesmo se algo lançar exceção
+    // em qualquer etapa anterior — a tela nunca fica presa atrás das portas.
+    setTimeout(() => {
+      doorTransition.classList.remove('active');
+      doorTransition.classList.remove('open');
+      startBtn.disabled = false;
+    }, DOOR_OPEN_MS);
+  }
+});
+
+/* ---------------------------------------------------------------
+   7. NOTAS — CRUD completo
+--------------------------------------------------------------- */
+const noteModal = document.getElementById('noteModal');
+let editingNoteId = null;
+
+function openNoteModal(note = null) {
+  editingNoteId = note ? note.id : null;
+  document.getElementById('noteModalTitle').textContent = note ? 'Editar nota' : 'Nova nota';
+  document.getElementById('noteTitle').value = note ? note.title : '';
+  document.getElementById('noteContent').value = note ? note.content : '';
+  document.getElementById('noteTitleError').classList.remove('visible');
+  noteModal.classList.add('visible');
+  setTimeout(() => document.getElementById('noteTitle').focus(), 50);
+}
+
+function closeNoteModal() {
+  noteModal.classList.remove('visible');
+  editingNoteId = null;
+}
+
+document.getElementById('newNoteBtn').addEventListener('click', () => openNoteModal());
+document.getElementById('noteCancelBtn').addEventListener('click', closeNoteModal);
+noteModal.addEventListener('click', (e) => { if (e.target === noteModal) closeNoteModal(); });
+
+document.getElementById('noteSaveBtn').addEventListener('click', async () => {
+  const titleInput = document.getElementById('noteTitle');
+  const contentInput = document.getElementById('noteContent');
+  const title = titleInput.value.trim();
+  const content = contentInput.value.trim();
+  const errorEl = document.getElementById('noteTitleError');
+
+  if (!title) {
+    errorEl.classList.add('visible');
+    titleInput.focus();
+    return;
+  }
+  errorEl.classList.remove('visible');
+
+  try {
+    if (editingNoteId) {
+      await db.notes.update(editingNoteId, { title, content, updatedAt: new Date() });
+      await logActivity('note', `Editou a nota "${title}"`);
+      showToast('Nota atualizada com sucesso.', 'success');
+    } else {
+      await db.notes.add({ title, content, createdAt: new Date(), updatedAt: new Date() });
+      await logActivity('note', `Criou a nota "${title}"`);
+      showToast('Nota criada com sucesso.', 'success');
+    }
+    closeNoteModal();
+    await renderNotes();
+    await updateDashboardStats();
+  } catch (err) {
+    console.error('Erro ao salvar nota:', err);
+    showToast('Não foi possível salvar a nota. Tente novamente.', 'error');
+  }
+});
+
+async function renderNotes(filter = '') {
+  const grid = document.getElementById('notesGrid');
+  let notes = await db.notes.orderBy('updatedAt').reverse().toArray();
+
+  if (filter) {
+    const f = filter.toLowerCase();
+    notes = notes.filter(n => n.title.toLowerCase().includes(f) || (n.content || '').toLowerCase().includes(f));
+  }
+
+  if (notes.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column: 1/-1;">
+        <div class="icon">📝</div>
+        ${filter ? 'Nenhuma nota encontrada para essa busca.' : 'Você ainda não tem notas. Crie a primeira agora.'}
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = notes.map(note => `
+    <div class="glass item-card" data-id="${note.id}">
+      <div class="item-actions">
+        <button class="icon-btn edit-note-btn" data-id="${note.id}" aria-label="Editar nota">✎</button>
+        <button class="icon-btn danger delete-note-btn" data-id="${note.id}" aria-label="Excluir nota">🗑</button>
+      </div>
+      <div class="item-title">${escapeHtml(note.title)}</div>
+      <div class="item-body">${escapeHtml(note.content || 'Sem conteúdo.')}</div>
+      <div class="item-meta">Atualizada ${formatRelativeTime(new Date(note.updatedAt))}</div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.edit-note-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = Number(btn.dataset.id);
+      const note = await db.notes.get(id);
+      if (note) openNoteModal(note);
+    });
+  });
+
+  grid.querySelectorAll('.delete-note-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.id);
+      askConfirm('Excluir nota?', 'Essa nota será apagada permanentemente. Essa ação não pode ser desfeita.', async () => {
+        const note = await db.notes.get(id);
+        await db.notes.delete(id);
+        await logActivity('note', `Excluiu a nota "${note ? note.title : ''}"`);
+        showToast('Nota excluída.', 'success');
+        await renderNotes(document.getElementById('searchNotes').value.trim());
+        await updateDashboardStats();
+      });
+    });
+  });
+}
+
+document.getElementById('searchNotes').addEventListener('input', (e) => {
+  renderNotes(e.target.value.trim());
+});
+
+/* ---------------------------------------------------------------
+   8. LINKS — CRUD completo
+--------------------------------------------------------------- */
+const linkModal = document.getElementById('linkModal');
+let editingLinkId = null;
+
+function openLinkModal(link = null) {
+  editingLinkId = link ? link.id : null;
+  document.getElementById('linkModalTitle').textContent = link ? 'Editar link' : 'Novo link';
+  document.getElementById('linkTitle').value = link ? link.title : '';
+  document.getElementById('linkUrl').value = link ? link.url : '';
+  document.getElementById('linkTitleError').classList.remove('visible');
+  document.getElementById('linkUrlError').classList.remove('visible');
+  linkModal.classList.add('visible');
+  setTimeout(() => document.getElementById('linkTitle').focus(), 50);
+}
+
+function closeLinkModal() {
+  linkModal.classList.remove('visible');
+  editingLinkId = null;
+}
+
+document.getElementById('newLinkBtn').addEventListener('click', () => openLinkModal());
+document.getElementById('linkCancelBtn').addEventListener('click', closeLinkModal);
+linkModal.addEventListener('click', (e) => { if (e.target === linkModal) closeLinkModal(); });
+
+document.getElementById('linkSaveBtn').addEventListener('click', async () => {
+  const titleInput = document.getElementById('linkTitle');
+  const urlInput = document.getElementById('linkUrl');
+  const title = titleInput.value.trim();
+  const rawUrl = urlInput.value.trim();
+  const titleError = document.getElementById('linkTitleError');
+  const urlError = document.getElementById('linkUrlError');
+
+  let hasError = false;
+  if (!title) { titleError.classList.add('visible'); hasError = true; } else { titleError.classList.remove('visible'); }
+
+  const normalizedUrl = normalizeUrl(rawUrl);
+  if (!normalizedUrl) { urlError.classList.add('visible'); hasError = true; } else { urlError.classList.remove('visible'); }
+
+  if (hasError) {
+    if (!title) titleInput.focus(); else urlInput.focus();
+    return;
+  }
+
+  try {
+    if (editingLinkId) {
+      await db.links.update(editingLinkId, { title, url: normalizedUrl });
+      await logActivity('link', `Editou o link "${title}"`);
+      showToast('Link atualizado com sucesso.', 'success');
+    } else {
+      await db.links.add({ title, url: normalizedUrl, createdAt: new Date() });
+      await logActivity('link', `Adicionou o link "${title}"`);
+      showToast('Link adicionado com sucesso.', 'success');
+    }
+    closeLinkModal();
+    await renderLinks();
+    await updateDashboardStats();
+  } catch (err) {
+    console.error('Erro ao salvar link:', err);
+    showToast('Não foi possível salvar o link. Tente novamente.', 'error');
+  }
+});
+
+async function renderLinks(filter = '') {
+  const grid = document.getElementById('linksGrid');
+  let links = await db.links.orderBy('createdAt').reverse().toArray();
+
+  if (filter) {
+    const f = filter.toLowerCase();
+    links = links.filter(l => l.title.toLowerCase().includes(f) || l.url.toLowerCase().includes(f));
+  }
+
+  if (links.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column: 1/-1;">
+        <div class="icon">🔗</div>
+        ${filter ? 'Nenhum link encontrado para essa busca.' : 'Você ainda não tem links. Adicione o primeiro agora.'}
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = links.map(link => `
+    <div class="glass item-card" data-id="${link.id}">
+      <div class="item-actions">
+        <button class="icon-btn edit-link-btn" data-id="${link.id}" aria-label="Editar link">✎</button>
+        <button class="icon-btn danger delete-link-btn" data-id="${link.id}" aria-label="Excluir link">🗑</button>
+      </div>
+      <div class="item-title">${escapeHtml(link.title)}</div>
+      <a class="link-url" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.url)}</a>
+      <div class="item-meta">Adicionado ${formatRelativeTime(new Date(link.createdAt))}</div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.edit-link-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = Number(btn.dataset.id);
+      const link = await db.links.get(id);
+      if (link) openLinkModal(link);
+    });
+  });
+
+  grid.querySelectorAll('.delete-link-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.id);
+      askConfirm('Excluir link?', 'Esse link será apagado permanentemente. Essa ação não pode ser desfeita.', async () => {
+        const link = await db.links.get(id);
+        await db.links.delete(id);
+        await logActivity('link', `Excluiu o link "${link ? link.title : ''}"`);
+        showToast('Link excluído.', 'success');
+        await renderLinks(document.getElementById('searchLinks').value.trim());
+        await updateDashboardStats();
+      });
+    });
+  });
+}
+
+document.getElementById('searchLinks').addEventListener('input', (e) => {
+  renderLinks(e.target.value.trim());
+});
+
+/* ---------------------------------------------------------------
+   8.1. PROGRAMAÇÃO — CRUD de snippets de código com realce de sintaxe
+--------------------------------------------------------------- */
+const snippetModal = document.getElementById('snippetModal');
+let editingSnippetId = null;
+
+// Nomes legíveis para exibir a "etiqueta" da linguagem no card
+const LANG_LABELS = {
+  javascript: 'JavaScript', typescript: 'TypeScript', jsx: 'JSX / React',
+  python: 'Python', java: 'Java', csharp: 'C#', c: 'C', cpp: 'C++',
+  php: 'PHP', ruby: 'Ruby', go: 'Go', rust: 'Rust', sql: 'SQL',
+  markup: 'HTML', css: 'CSS', json: 'JSON', yaml: 'YAML',
+  bash: 'Bash / Shell', none: 'Texto simples'
+};
+
+/* ---------------------------------------------------------------
+   8.0. RECOMENDADOS DO DIA — banco de comandos de otimização
+   Foco: limpeza de cache, powercfg, manutenção de disco/rede/serviços
+   no Windows (PowerShell/CMD) e utilitários equivalentes em Bash.
+   Formato COMPACTADO: cada item é um array [título, linguagem, código]
+   em vez de um objeto — economiza bastante espaço/linhas no arquivo
+   final sem perder nenhuma informação.
+   Todo dia, 3 são escolhidos de forma determinística pela data, com
+   memória dos últimos sorteios para reduzir repetição (ver mais abaixo).
+--------------------------------------------------------------- */
+const RECOMMENDED_SNIPPETS = [
+  ['Limpar arquivos temporários', 'bash', 'del /q /f /s %temp%\\*\r\nrd /s /q %temp% & md %temp%'],
+  ['Limpeza de disco via CMD', 'bash', 'cleanmgr /sagerun:1'],
+  ['Esvaziar a lixeira', 'bash', 'rd /s /q C:\\$Recycle.Bin'],
+  ['Listar planos de energia', 'bash', 'powercfg /list'],
+  ['Ativar plano alto desempenho', 'bash', 'powercfg /setactive SCHEME_MIN'],
+  ['Ativar plano economia de energia', 'bash', 'powercfg /setactive SCHEME_MAX'],
+  ['Gerar relatório de energia', 'bash', 'powercfg /energy /output relatorio.html'],
+  ['Ver histórico de bateria (notebook)', 'bash', 'powercfg /batteryreport /output bateria.html'],
+  ['Desativar hibernação (libera espaço)', 'bash', 'powercfg /hibernate off'],
+  ['Ativar hibernação', 'bash', 'powercfg /hibernate on'],
+  ['Limpar cache do DNS', 'bash', 'ipconfig /flushdns'],
+  ['Renovar IP da rede', 'bash', 'ipconfig /release\r\nipconfig /renew'],
+  ['Verificar e corrigir disco', 'bash', 'chkdsk C: /f /r'],
+  ['Verificar arquivos do sistema', 'bash', 'sfc /scannow'],
+  ['Reparar imagem do Windows', 'bash', 'DISM /Online /Cleanup-Image /RestoreHealth'],
+  ['Desfragmentar/otimizar disco', 'bash', 'defrag C: /O'],
+  ['Listar serviços em execução', 'bash', 'net start'],
+  ['Parar um serviço específico', 'bash', 'net stop "NomeDoServico"'],
+  ['Listar processos por uso de memória', 'bash', 'tasklist /v | sort /+65'],
+  ['Finalizar processo travado', 'bash', 'taskkill /IM nome.exe /F'],
+  ['Ver programas que iniciam com o Windows', 'bash', 'wmic startup get caption,command'],
+  ['Limpar cache do Windows Update', 'bash', 'net stop wuauserv\r\nrd /s /q C:\\Windows\\SoftwareDistribution\r\nnet start wuauserv'],
+  ['Liberar espaço com componentes antigos', 'bash', 'DISM /Online /Cleanup-Image /StartComponentCleanup'],
+  ['Ver uso de disco por pasta', 'bash', 'dir /s /a C:\\ | find "File(s)"'],
+  ['Testar velocidade da internet (ping)', 'bash', 'ping 8.8.8.8 -n 10'],
+  ['Rastrear rota até um servidor', 'bash', 'tracert 8.8.8.8'],
+  ['Ver IP local e configuração de rede', 'bash', 'ipconfig /all'],
+  ['Reiniciar adaptador de rede', 'bash', 'netsh interface set interface "Wi-Fi" disable\r\nnetsh interface set interface "Wi-Fi" enable'],
+  ['Resetar configurações de rede (Winsock)', 'bash', 'netsh winsock reset'],
+  ['Ver espaço livre em todos os discos', 'bash', 'wmic logicaldisk get size,freespace,caption'],
+  ['Abrir o gerenciador de tarefas', 'bash', 'taskmgr'],
+  ['Abrir o monitor de recursos', 'bash', 'resmon'],
+  ['Abrir o editor de serviços', 'bash', 'services.msc'],
+  ['Abrir as opções de energia', 'bash', 'powercfg.cpl'],
+  ['Abrir o desfragmentador de disco', 'bash', 'dfrgui'],
+  ['Reiniciar o explorador de arquivos', 'bash', 'taskkill /f /im explorer.exe\r\nstart explorer.exe'],
+  ['Listar tarefas agendadas', 'bash', 'schtasks /query /fo LIST'],
+  ['Ver temperatura/saúde do disco (SMART)', 'bash', 'wmic diskdrive get status,model'],
+  ['Apagar prefetch para acelerar boot', 'bash', 'del /q /f /s C:\\Windows\\Prefetch\\*'],
+  ['Ver consumo de energia por app (PowerShell)', 'bash', 'Get-Process | Sort-Object CPU -Descending | Select-Object -First 10'],
+  ['Listar serviços parados/desabilitados (PowerShell)', 'bash', 'Get-Service | Where-Object {$_.Status -eq "Stopped"}'],
+  ['Limpar logs de eventos do Windows', 'bash', 'wevtutil el | foreach {wevtutil cl "$_"}'],
+  ['Verificar integridade da memória RAM', 'bash', 'mdsched.exe'],
+  ['Ver tempo de atividade do sistema', 'bash', 'systeminfo | find "Boot Time"'],
+  ['Limpar cache do navegador (Chrome) via CMD', 'bash', 'del /q /f /s "%LocalAppData%\\Google\\Chrome\\User Data\\Default\\Cache\\*"'],
+  ['Ativar modo de economia de bateria (PowerShell)', 'bash', 'powercfg /setdcvalueindex SCHEME_CURRENT SUB_NONE 1'],
+  ['Limpar cache de miniaturas', 'bash', 'del /q /f "%LocalAppData%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"'],
+  ['Backup rápido de pasta (Bash/Linux)', 'bash', 'tar -czf backup_$(date +%Y%m%d).tar.gz minha_pasta/'],
+  ['Limpar cache de pacotes (Linux/apt)', 'bash', 'sudo apt clean && sudo apt autoclean'],
+  ['Remover pacotes órfãos (Linux/apt)', 'bash', 'sudo apt autoremove -y'],
+  ['Ver uso de disco por pasta (Linux)', 'bash', 'du -h --max-depth=1 . | sort -rh | head -10'],
+  ['Limpar cache do sistema (Linux)', 'bash', 'sync; echo 3 | sudo tee /proc/sys/vm/drop_caches']
+];
+
+// Embaralhamento determinístico simples (mulberry32), para que o "sorteio"
+// do dia seja sempre o mesmo enquanto a data não mudar — sem precisar de
+// nenhum servidor, banco de dados ou chamada de rede.
+function seededRandom(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Transforma a data de hoje (AAAAMMDD) em um número, usado como seed
+function todaySeed(date = new Date()) {
+  return date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+}
+
+const RECENT_PICKS_KEY = 'hub_recommended_recent_picks';
+const RECENT_PICKS_MEMORY_DAYS = 5; // memória de quantos sorteios anteriores evitar repetir
+
+// Lê do localStorage a lista de índices sorteados nos últimos dias.
+// Guardamos só os índices (números), então o custo de espaço é mínimo.
+function getRecentPicks() {
+  try {
+    const raw = localStorage.getItem(RECENT_PICKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+// Salva o histórico de sorteios, mantendo só os últimos RECENT_PICKS_MEMORY_DAYS dias
+function saveRecentPicks(history) {
+  try {
+    const trimmed = history.slice(-RECENT_PICKS_MEMORY_DAYS);
+    localStorage.setItem(RECENT_PICKS_KEY, JSON.stringify(trimmed));
+  } catch (e) {
+    // ambiente sem acesso a localStorage — apenas não persiste a memória,
+    // o sorteio do dia continua funcionando normalmente
+  }
+}
+
+/**
+ * Escolhe N itens distintos da lista de recomendados, de forma determinística
+ * pela data de hoje, e evitando repetir (sempre que possível) qualquer item
+ * que já tenha aparecido nos últimos RECENT_PICKS_MEMORY_DAYS sorteios.
+ *
+ * Estratégia:
+ * 1. Lê a memória de sorteios recentes (array de arrays de índices, um por dia).
+ * 2. Se hoje já tem um sorteio salvo, reutiliza ele (mantém estável no dia).
+ * 3. Caso contrário, embaralha de forma determinística pela seed do dia e
+ *    filtra fora os índices usados recentemente.
+ * 4. Se o banco for pequeno e não houver itens suficientes "novos", a função
+ *    cai num fallback que ainda assim sorteia algo (nunca retorna vazio).
+ */
+function pickDailyRecommended(n = 3) {
+  const total = RECOMMENDED_SNIPPETS.length;
+  const seed = todaySeed();
+  const history = getRecentPicks(); // array de { seed, indices }
+
+  // já sorteamos hoje? reaproveita o mesmo resultado (estável durante o dia)
+  const todayEntry = history.find(entry => entry.seed === seed);
+  if (todayEntry && todayEntry.indices.every(i => i < total)) {
+    return todayEntry.indices.map(i => RECOMMENDED_SNIPPETS[i]);
+  }
+
+  // junta os índices usados nos últimos dias (exceto hoje, que ainda não existe)
+  const recentlyUsed = new Set(history.flatMap(entry => entry.indices));
+
+  const rand = seededRandom(seed);
+  const allIndices = RECOMMENDED_SNIPPETS.map((_, i) => i);
+
+  // Fisher-Yates com o gerador determinístico
+  for (let i = allIndices.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
+  }
+
+  // prioriza índices que NÃO estão na memória recente
+  const fresh = allIndices.filter(i => !recentlyUsed.has(i));
+  const fallback = allIndices.filter(i => recentlyUsed.has(i));
+
+  // combina: primeiro os "novos", e só usa repetidos se o banco não for grande
+  // o suficiente para cobrir N itens inéditos (proteção para bancos pequenos)
+  const chosen = fresh.concat(fallback).slice(0, n);
+
+  // salva no histórico para os próximos dias evitarem repetir esses
+  const updatedHistory = history.filter(entry => entry.seed !== seed);
+  updatedHistory.push({ seed, indices: chosen });
+  saveRecentPicks(updatedHistory);
+
+  return chosen.map(i => RECOMMENDED_SNIPPETS[i]);
+}
+
+function renderRecommended() {
+  const grid = document.getElementById('recommendedGrid');
+  const dateLabel = document.getElementById('recommendedDateLabel');
+  if (!grid) return;
+
+  const today = new Date();
+  dateLabel.textContent = `Atualiza à meia-noite · ${today.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })}`;
+
+  // picks: array de [titulo, lang, codigo] — formato compactado do banco
+  const picks = pickDailyRecommended(3);
+
+  grid.innerHTML = picks.map(([title, lang, code], idx) => {
+    const prismLang = lang === 'none' ? 'none' : lang;
+    return `
+    <div class="glass snippet-card" data-recommended-idx="${idx}">
+      <div class="snippet-header">
+        <div class="snippet-title-wrap">
+          <div class="snippet-title">${escapeHtml(title)}</div>
+          <span class="snippet-lang-tag recommended-tag">${escapeHtml(LANG_LABELS[lang] || lang)}</span>
+        </div>
+        <div class="snippet-actions">
+          <button class="recommended-save-btn save-recommended-btn" data-idx="${idx}">+ Salvar</button>
+        </div>
+      </div>
+      <div class="snippet-code-wrap">
+        <button class="snippet-copy-btn copy-recommended-btn" data-idx="${idx}">Copiar</button>
+        <pre><code class="language-${prismLang}">${escapeHtml(code)}</code></pre>
+      </div>
+      <div class="snippet-meta">${countLines(code)} linhas · recomendado de hoje</div>
+    </div>
+  `;
+  }).join('');
+
+  safeHighlightAll(grid);
+
+  // Botão "Salvar" — adiciona o recomendado como um snippet próprio do usuário
+  grid.querySelectorAll('.save-recommended-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const idx = Number(btn.dataset.idx);
+      const snip = picks[idx];
+      if (!snip) return;
+      const [title, lang, code] = snip;
+      try {
+        await db.snippets.add({ title, lang, code, createdAt: new Date(), updatedAt: new Date() });
+        await logActivity('code', `Salvou o recomendado "${title}"`);
+        btn.textContent = 'Salvo!';
+        btn.classList.add('saved');
+        showToast('Código recomendado salvo na sua lista.', 'success');
+        await renderSnippets(document.getElementById('searchSnippets').value.trim());
+        await updateDashboardStats();
+        setTimeout(() => { btn.textContent = '+ Salvar'; btn.classList.remove('saved'); }, 1800);
+      } catch (err) {
+        console.error('Erro ao salvar recomendado:', err);
+        showToast('Não foi possível salvar este código. Tente novamente.', 'error');
+      }
+    });
+  });
+
+  // Botão "Copiar" dos recomendados (mesmo comportamento do copiar normal)
+  grid.querySelectorAll('.copy-recommended-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const idx = Number(btn.dataset.idx);
+      const snip = picks[idx];
+      if (!snip) return;
+      const code = snip[2];
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = 'Copiado!';
+        btn.classList.add('copied');
+        showToast('Código copiado para a área de transferência.', 'success');
+      } catch (err) {
+        console.error('Erro ao copiar:', err);
+        showToast('Não foi possível copiar automaticamente.', 'error');
+      }
+      setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 1800);
+    });
+  });
+}
+
+function openSnippetModal(snippet = null) {
+  editingSnippetId = snippet ? snippet.id : null;
+  document.getElementById('snippetModalTitle').textContent = snippet ? 'Editar código' : 'Novo código';
+  document.getElementById('snippetTitle').value = snippet ? snippet.title : '';
+  document.getElementById('snippetLang').value = snippet ? snippet.lang : 'javascript';
+  document.getElementById('snippetCode').value = snippet ? snippet.code : '';
+  document.getElementById('snippetTitleError').classList.remove('visible');
+  document.getElementById('snippetCodeError').classList.remove('visible');
+  snippetModal.classList.add('visible');
+  setTimeout(() => document.getElementById('snippetTitle').focus(), 50);
+}
+
+function closeSnippetModal() {
+  snippetModal.classList.remove('visible');
+  editingSnippetId = null;
+}
+
+document.getElementById('newSnippetBtn').addEventListener('click', () => openSnippetModal());
+document.getElementById('snippetCancelBtn').addEventListener('click', closeSnippetModal);
+snippetModal.addEventListener('click', (e) => { if (e.target === snippetModal) closeSnippetModal(); });
+
+document.getElementById('snippetSaveBtn').addEventListener('click', async () => {
+  const titleInput = document.getElementById('snippetTitle');
+  const codeInput = document.getElementById('snippetCode');
+  const langSelect = document.getElementById('snippetLang');
+  const title = titleInput.value.trim();
+  const code = codeInput.value; // não usamos trim() para não perder indentação proposital no início
+  const lang = langSelect.value;
+
+  const titleError = document.getElementById('snippetTitleError');
+  const codeError = document.getElementById('snippetCodeError');
+
+  let hasError = false;
+  if (!title) { titleError.classList.add('visible'); hasError = true; } else { titleError.classList.remove('visible'); }
+  if (!code.trim()) { codeError.classList.add('visible'); hasError = true; } else { codeError.classList.remove('visible'); }
+
+  if (hasError) {
+    if (!title) titleInput.focus(); else codeInput.focus();
+    return;
+  }
+
+  // Etapa 1: salvar no banco de dados — se isso der erro, é um erro real de salvamento.
+  try {
+    if (editingSnippetId) {
+      await db.snippets.update(editingSnippetId, { title, lang, code, updatedAt: new Date() });
+      await logActivity('code', `Editou o código "${title}"`);
+      showToast('Código atualizado com sucesso.', 'success');
+    } else {
+      await db.snippets.add({ title, lang, code, createdAt: new Date(), updatedAt: new Date() });
+      await logActivity('code', `Salvou o código "${title}"`);
+      showToast('Código salvo com sucesso.', 'success');
+    }
+  } catch (err) {
+    console.error('Erro ao salvar código:', err);
+    showToast('Não foi possível salvar o código. Tente novamente.', 'error');
+    return; // não tenta fechar/renderizar se o salvamento de fato falhou
+  }
+
+  // Etapa 2: fechar modal e atualizar a tela — já está salvo no banco;
+  // qualquer falha aqui (ex: realce de sintaxe) é só visual e não deve
+  // ser reportada como "erro ao salvar", já que o dado já está persistido.
+  closeSnippetModal();
+  try {
+    await renderSnippets();
+    await updateDashboardStats();
+  } catch (err) {
+    console.error('Código salvo com sucesso, mas houve um erro ao atualizar a tela:', err);
+  }
+});
+
+// Conta linhas de um trecho de código, para exibir nos metadados do card
+function countLines(code) {
+  if (!code) return 0;
+  return code.split('\n').length;
+}
+
+/* -----------------------------------------------------------------
+   Aplica o realce de sintaxe do Prism de forma BLINDADA.
+   Em vez de chamar Prism.highlightAllUnder() de uma vez (que lança
+   um erro interno — "Cannot read properties of undefined (reading
+   'tokenizePlaceholders')" — se a gramática de QUALQUER bloco não
+   tiver carregado, e isso pode afetar todo o restante da página),
+   este código processa cada bloco <code> individualmente:
+   1. Verifica se Prism.languages[idioma] existe de fato.
+   2. Se existir, tenta destacar; se não existir ou der erro,
+      deixa o bloco como texto simples (sem cores, mas funcional).
+   Assim, um componente de linguagem que falhou ao carregar do CDN
+   nunca quebra os outros blocos nem o restante da aplicação.
+----------------------------------------------------------------- */
+function safeHighlightAll(container) {
+  if (!window.Prism || typeof Prism.highlight !== 'function') return;
+
+  const codeBlocks = container.querySelectorAll('pre code[class*="language-"]');
+  codeBlocks.forEach(block => {
+    try {
+      const match = block.className.match(/language-(\w+)/);
+      const lang = match ? match[1] : null;
+      if (!lang || lang === 'none') return; // texto simples: não tenta destacar
+
+      const grammar = Prism.languages[lang];
+      if (!grammar) return; // gramática não carregada — mantém como texto simples
+
+      const highlighted = Prism.highlight(block.textContent, grammar, lang);
+      block.innerHTML = highlighted;
+    } catch (err) {
+      // Em caso de qualquer erro inesperado nesse bloco específico,
+      // deixa o texto original como está (sem cores) e segue para o próximo.
+      console.error('Não foi possível destacar um bloco de código (seguindo sem cores):', err);
+    }
+  });
+}
+
+async function renderSnippets(filter = '') {
+  const grid = document.getElementById('snippetsGrid');
+  let snippets = await db.snippets.orderBy('updatedAt').reverse().toArray();
+
+  if (filter) {
+    const f = filter.toLowerCase();
+    snippets = snippets.filter(s =>
+      s.title.toLowerCase().includes(f) ||
+      (s.code || '').toLowerCase().includes(f) ||
+      (LANG_LABELS[s.lang] || '').toLowerCase().includes(f)
+    );
+  }
+
+  if (snippets.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column: 1/-1;">
+        <div class="icon">💻</div>
+        ${filter ? 'Nenhum código encontrado para essa busca.' : 'Você ainda não salvou nenhum código. Cole o primeiro agora.'}
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = snippets.map(snip => {
+    // Prism precisa da classe language-X no <code>; "none" cai para texto puro sem highlight
+    const prismLang = snip.lang === 'none' ? 'none' : snip.lang;
+    return `
+    <div class="glass snippet-card" data-id="${snip.id}">
+      <div class="snippet-header">
+        <div class="snippet-title-wrap">
+          <div class="snippet-title">${escapeHtml(snip.title)}</div>
+          <span class="snippet-lang-tag">${escapeHtml(LANG_LABELS[snip.lang] || snip.lang)}</span>
+        </div>
+        <div class="snippet-actions">
+          <button class="icon-btn edit-snippet-btn" data-id="${snip.id}" aria-label="Editar código">✎</button>
+          <button class="icon-btn danger delete-snippet-btn" data-id="${snip.id}" aria-label="Excluir código">🗑</button>
+        </div>
+      </div>
+      <div class="snippet-code-wrap">
+        <button class="snippet-copy-btn copy-snippet-btn" data-id="${snip.id}">Copiar</button>
+        <pre><code class="language-${prismLang}">${escapeHtml(snip.code)}</code></pre>
+      </div>
+      <div class="snippet-meta">${countLines(snip.code)} linhas · atualizado ${formatRelativeTime(new Date(snip.updatedAt))}</div>
+    </div>
+  `;
+  }).join('');
+
+  // Aplica o realce de sintaxe do Prism, item por item, verificando antes se a
+  // gramática da linguagem foi carregada com sucesso. Isso evita o erro interno
+  // do Prism ("tokenizePlaceholders"/"Cannot read properties of undefined"),
+  // que acontece quando algum dos scripts de componente falha ao carregar do
+  // CDN (rede instável, bloqueador de conteúdo, etc.) — nesse caso o bloco é
+  // exibido como texto simples, sem cores, mas sem travar o resto da função.
+  safeHighlightAll(grid);
+
+  grid.querySelectorAll('.edit-snippet-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = Number(btn.dataset.id);
+      const snip = await db.snippets.get(id);
+      if (snip) openSnippetModal(snip);
+    });
+  });
+
+  grid.querySelectorAll('.delete-snippet-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.id);
+      askConfirm('Excluir código?', 'Esse trecho de código será apagado permanentemente. Essa ação não pode ser desfeita.', async () => {
+        const snip = await db.snippets.get(id);
+        await db.snippets.delete(id);
+        await logActivity('code', `Excluiu o código "${snip ? snip.title : ''}"`);
+        showToast('Código excluído.', 'success');
+        await renderSnippets(document.getElementById('searchSnippets').value.trim());
+        await updateDashboardStats();
+      });
+    });
+  });
+
+  grid.querySelectorAll('.copy-snippet-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = Number(btn.dataset.id);
+      const snip = await db.snippets.get(id);
+      if (!snip) return;
+      try {
+        await navigator.clipboard.writeText(snip.code);
+        btn.textContent = 'Copiado!';
+        btn.classList.add('copied');
+        showToast('Código copiado para a área de transferência.', 'success');
+      } catch (err) {
+        // Fallback para navegadores/contextos sem permissão de clipboard
+        console.error('Erro ao copiar:', err);
+        showToast('Não foi possível copiar automaticamente. Selecione o código manualmente.', 'error');
+      }
+      setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 1800);
+    });
+  });
+}
+
+document.getElementById('searchSnippets').addEventListener('input', (e) => {
+  renderSnippets(e.target.value.trim());
+});
+
+/* ---------------------------------------------------------------
+   8.2. CALENDÁRIO — visualização mensal e eventos por dia
+--------------------------------------------------------------- */
+let calendarViewDate = new Date(); // mês/ano atualmente exibido na grade
+let selectedDate = new Date();     // dia atualmente selecionado na lateral
+
+// Formata uma data como chave "AAAA-MM-DD" estável para usar como índice de busca
+function dateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function isSameDay(a, b) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+async function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  const label = document.getElementById('calendarMonthLabel');
+
+  const year = calendarViewDate.getFullYear();
+  const month = calendarViewDate.getMonth();
+  label.textContent = `${MONTH_NAMES[month]} de ${year}`;
+
+  const firstDayOfMonth = new Date(year, month, 1);
+  const startWeekday = firstDayOfMonth.getDay(); // 0 = domingo
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+
+  // Busca todos os eventos do mês de uma vez (mais eficiente que uma query por dia)
+  const allEvents = await db.events.toArray();
+  const eventsByDay = {}; // "AAAA-MM-DD" -> array de eventos
+  allEvents.forEach(ev => {
+    if (!eventsByDay[ev.date]) eventsByDay[ev.date] = [];
+    eventsByDay[ev.date].push(ev);
+  });
+
+  let cellsHtml = '';
+
+  // Espaços vazios antes do dia 1, para alinhar com o dia da semana correto
+  for (let i = 0; i < startWeekday; i++) {
+    cellsHtml += `<div class="calendar-day empty"></div>`;
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const cellDate = new Date(year, month, day);
+    const key = dateKey(cellDate);
+    const isToday = isSameDay(cellDate, today);
+    const isSelected = isSameDay(cellDate, selectedDate);
+    const dayEvents = eventsByDay[key] || [];
+
+    const dotsHtml = dayEvents.length > 0
+      ? `<div class="day-dots">${dayEvents.slice(0, 4).map(() => '<span class="day-dot"></span>').join('')}</div>`
+      : '';
+
+    cellsHtml += `
+      <button class="calendar-day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" data-date="${key}">
+        <span class="day-num">${day}</span>
+        ${dotsHtml}
+      </button>`;
+  }
+
+  grid.innerHTML = cellsHtml;
+
+  grid.querySelectorAll('.calendar-day:not(.empty)').forEach(cell => {
+    cell.addEventListener('click', () => {
+      const [y, m, d] = cell.dataset.date.split('-').map(Number);
+      selectedDate = new Date(y, m - 1, d);
+      renderCalendar();
+      renderEventsForSelectedDay();
+    });
+  });
+}
+
+async function renderEventsForSelectedDay() {
+  const label = document.getElementById('selectedDayLabel');
+  const list = document.getElementById('eventList');
+  const key = dateKey(selectedDate);
+  const today = new Date();
+
+  label.textContent = isSameDay(selectedDate, today)
+    ? 'Hoje'
+    : selectedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' });
+
+  const events = await db.events.where('date').equals(key).toArray();
+  events.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+  if (events.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">📅</div>
+        Nenhum evento neste dia.
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = events.map(ev => `
+    <div class="event-item no-select" data-id="${ev.id}">
+      <span class="event-dot"></span>
+      <div class="event-item-body">
+        <div class="event-item-title">${escapeHtml(ev.title)}</div>
+        <div class="event-item-time">${ev.time ? ev.time : 'Sem horário definido'}</div>
+      </div>
+      <button class="event-item-del" data-id="${ev.id}" aria-label="Excluir evento">✕</button>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.event-item-del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.id);
+      askConfirm('Excluir evento?', 'Esse evento será apagado permanentemente. Essa ação não pode ser desfeita.', async () => {
+        const ev = await db.events.get(id);
+        await db.events.delete(id);
+        await logActivity('event', `Excluiu o evento "${ev ? ev.title : ''}"`);
+        showToast('Evento excluído.', 'success');
+        await renderEventsForSelectedDay();
+        await renderCalendar();
+      });
+    });
+  });
+}
+
+document.getElementById('prevMonthBtn').addEventListener('click', () => {
+  calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
+  renderCalendar();
+});
+document.getElementById('nextMonthBtn').addEventListener('click', () => {
+  calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
+  renderCalendar();
+});
+document.getElementById('todayBtn').addEventListener('click', () => {
+  const today = new Date();
+  const alreadyOnToday = isSameDay(selectedDate, today) && isSameDay(calendarViewDate, today);
+
+  calendarViewDate = new Date();
+  selectedDate = new Date();
+  renderCalendar();
+  renderEventsForSelectedDay();
+
+  if (!alreadyOnToday) {
+    showToast('Calendário voltou para o dia de hoje.', 'info');
+  }
+});
+
+/* ---------------------------------------------------------------
+   8.3. MODAL DE EVENTO — criação de evento para o dia selecionado
+--------------------------------------------------------------- */
+const eventModal = document.getElementById('eventModal');
+
+function openEventModal() {
+  document.getElementById('eventTitle').value = '';
+  document.getElementById('eventTime').value = '';
+  document.getElementById('eventTitleError').classList.remove('visible');
+  document.getElementById('eventDate').value = dateKey(selectedDate);
+
+  const niceDate = selectedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  document.getElementById('eventModalTitle').textContent = `Novo evento — ${niceDate}`;
+
+  eventModal.classList.add('visible');
+  setTimeout(() => document.getElementById('eventTitle').focus(), 50);
+}
+
+function closeEventModal() {
+  eventModal.classList.remove('visible');
+}
+
+document.getElementById('addEventBtn').addEventListener('click', openEventModal);
+document.getElementById('eventCancelBtn').addEventListener('click', closeEventModal);
+eventModal.addEventListener('click', (e) => { if (e.target === eventModal) closeEventModal(); });
+
+document.getElementById('eventSaveBtn').addEventListener('click', async () => {
+  const titleInput = document.getElementById('eventTitle');
+  const title = titleInput.value.trim();
+  const time = document.getElementById('eventTime').value; // formato "HH:MM" ou vazio
+  const date = document.getElementById('eventDate').value;
+  const errorEl = document.getElementById('eventTitleError');
+
+  if (!title) {
+    errorEl.classList.add('visible');
+    titleInput.focus();
+    return;
+  }
+  errorEl.classList.remove('visible');
+
+  try {
+    await db.events.add({ date, time: time || null, title, createdAt: new Date() });
+    const niceDate = selectedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+    await logActivity('event', `Criou o evento "${title}" para ${niceDate}`);
+    showToast('Evento criado com sucesso.', 'success');
+    closeEventModal();
+    await renderCalendar();
+    await renderEventsForSelectedDay();
+  } catch (err) {
+    console.error('Erro ao salvar evento:', err);
+    showToast('Não foi possível salvar o evento. Tente novamente.', 'error');
+  }
+});
+
+/* ---------------------------------------------------------------
+   9. MODAL DE CONFIRMAÇÃO (genérico, reutilizado por notas e links)
+--------------------------------------------------------------- */
+const confirmModal = document.getElementById('confirmModal');
+let confirmCallback = null;
+
+function askConfirm(title, message, onConfirm) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMessage').textContent = message;
+  confirmCallback = onConfirm;
+  confirmModal.classList.add('visible');
+}
+
+function closeConfirmModal() {
+  confirmModal.classList.remove('visible');
+  confirmCallback = null;
+}
+
+document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) closeConfirmModal(); });
+
+document.getElementById('confirmOkBtn').addEventListener('click', async () => {
+  if (confirmCallback) await confirmCallback();
+  closeConfirmModal();
+});
+
+/* ---------------------------------------------------------------
+   10. LIMPAR HISTÓRICO DE ATIVIDADES
+--------------------------------------------------------------- */
+document.getElementById('clearActivityBtn').addEventListener('click', () => {
+  askConfirm('Limpar histórico?', 'Todas as atividades recentes serão removidas. Essa ação não pode ser desfeita.', async () => {
+    await db.activities.clear();
+    await renderActivities();
+    showToast('Histórico de atividades limpo.', 'success');
+  });
+});
+
+/* ---------------------------------------------------------------
+   10.1. EXPORTAR E IMPORTAR DADOS
+   Como o IndexedDB é isolado por navegador/dispositivo, esses dados
+   nunca "viajam" sozinhos para outro PC, celular, ou para quem recebe
+   o link do Hub. Exportar gera um arquivo .json com tudo (notas,
+   links, códigos, eventos, atividades); importar lê esse arquivo e
+   restaura os dados em QUALQUER navegador onde o Hub for aberto.
+--------------------------------------------------------------- */
+const BACKUP_FORMAT_VERSION = 1;
+
+async function exportAllData() {
+  try {
+    const [notes, links, snippets, events, activities] = await Promise.all([
+      db.notes.toArray(),
+      db.links.toArray(),
+      db.snippets.toArray(),
+      db.events.toArray(),
+      db.activities.toArray()
+    ]);
+
+    const backup = {
+      app: 'HubPessoal',
+      formatVersion: BACKUP_FORMAT_VERSION,
+      exportedAt: new Date().toISOString(),
+      data: { notes, links, snippets, events, activities }
+    };
+
+    const json = JSON.stringify(backup, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    const dataAtual = new Date().toISOString().slice(0, 10); // AAAA-MM-DD
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `hub-backup-${dataAtual}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // libera a memória usada pelo Blob depois que o download foi disparado
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    await logActivity('system', 'Exportou um backup dos dados');
+    showToast('Backup exportado com sucesso.', 'success');
+  } catch (err) {
+    console.error('Erro ao exportar dados:', err);
+    showToast('Não foi possível exportar os dados. Tente novamente.', 'error');
+  }
+}
+
+// Valida a estrutura básica do arquivo antes de tentar importar, para não
+// quebrar o banco com um arquivo corrompido ou de outro formato
+function isValidBackupStructure(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  if (!obj.data || typeof obj.data !== 'object') return false;
+  const tabelas = ['notes', 'links', 'snippets', 'events', 'activities'];
+  return tabelas.every(t => Array.isArray(obj.data[t]));
+}
+
+async function importDataFromFile(file) {
+  try {
+    const text = await file.text();
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      showToast('Esse arquivo não é um backup válido (JSON inválido).', 'error');
+      return;
+    }
+
+    if (!isValidBackupStructure(parsed)) {
+      showToast('Esse arquivo não tem o formato esperado de um backup do Hub.', 'error');
+      return;
+    }
+
+    const { notes, links, snippets, events, activities } = parsed.data;
+    const totalItens = notes.length + links.length + snippets.length + events.length + activities.length;
+
+    askConfirm(
+      'Importar backup?',
+      `Este arquivo contém ${totalItens} itens no total. Importar vai ADICIONAR esses itens aos que você já tem salvos (nada é apagado). Deseja continuar?`,
+      async () => {
+        try {
+          // Remove o campo "id" de cada item antes de inserir, para que o
+          // Dexie gere novos IDs automaticamente — evita conflito com IDs
+          // que já existam no banco de destino.
+          const stripId = (arr) => arr.map(({ id, ...rest }) => rest);
+
+          await db.transaction('rw', db.notes, db.links, db.snippets, db.events, db.activities, async () => {
+            if (notes.length) await db.notes.bulkAdd(stripId(notes));
+            if (links.length) await db.links.bulkAdd(stripId(links));
+            if (snippets.length) await db.snippets.bulkAdd(stripId(snippets));
+            if (events.length) await db.events.bulkAdd(stripId(events));
+            if (activities.length) await db.activities.bulkAdd(stripId(activities));
+          });
+
+          await logActivity('system', `Importou um backup com ${totalItens} itens`);
+          showToast('Dados importados com sucesso!', 'success');
+
+          // atualiza todas as telas que podem ter recebido dados novos
+          await Promise.all([
+            renderNotes(),
+            renderLinks(),
+            renderSnippets(),
+            renderActivities(),
+            updateDashboardStats()
+          ]);
+          await renderCalendar();
+          await renderEventsForSelectedDay();
+        } catch (err) {
+          console.error('Erro ao gravar dados importados no banco:', err);
+          showToast('Não foi possível concluir a importação. Tente novamente.', 'error');
+        }
+      }
+    );
+  } catch (err) {
+    console.error('Erro ao ler arquivo de importação:', err);
+    showToast('Não foi possível ler o arquivo selecionado.', 'error');
+  }
+}
+
+// Conecta os botões da sidebar (desktop) e do dashboard (sempre visível,
+// incluindo mobile) às mesmas funções de exportar/importar
+function setupBackupButtons() {
+  const exportBtns = [document.getElementById('exportDataBtn'), document.getElementById('exportDataBtnMain')];
+  const importBtns = [document.getElementById('importDataBtn'), document.getElementById('importDataBtnMain')];
+  const fileInput = document.getElementById('importFileInput');
+
+  exportBtns.forEach(btn => {
+    if (btn) btn.addEventListener('click', exportAllData);
+  });
+
+  importBtns.forEach(btn => {
+    if (btn) btn.addEventListener('click', () => fileInput.click());
+  });
+
+  if (fileInput) {
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (file) await importDataFromFile(file);
+      fileInput.value = ''; // permite selecionar o mesmo arquivo de novo, se precisar
+    });
+  }
+}
+setupBackupButtons();
+
+/* ---------------------------------------------------------------
+   11. ATALHOS DE TECLADO (ESC fecha modais; Ctrl/Cmd+Enter salva)
+--------------------------------------------------------------- */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (noteModal.classList.contains('visible')) closeNoteModal();
+    if (linkModal.classList.contains('visible')) closeLinkModal();
+    if (snippetModal.classList.contains('visible')) closeSnippetModal();
+    if (eventModal.classList.contains('visible')) closeEventModal();
+    if (confirmModal.classList.contains('visible')) closeConfirmModal();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    if (noteModal.classList.contains('visible')) document.getElementById('noteSaveBtn').click();
+    if (linkModal.classList.contains('visible')) document.getElementById('linkSaveBtn').click();
+    if (snippetModal.classList.contains('visible')) document.getElementById('snippetSaveBtn').click();
+    if (eventModal.classList.contains('visible')) document.getElementById('eventSaveBtn').click();
+  }
+});
+
+/* ---------------------------------------------------------------
+   11.1. BLOQUEIO DE SELEÇÃO E CÓPIA NO CONTEÚDO EXIBIDO
+   Aplica-se apenas às áreas de leitura (notas, códigos, atividades,
+   eventos) — nunca em inputs/textarea, para não quebrar a edição.
+   Aviso: isso impede cópia casual pelo mouse/teclado na interface,
+   mas não é uma proteção real de dados (o conteúdo continua visível
+   no HTML para quem usar as ferramentas de desenvolvedor do navegador).
+--------------------------------------------------------------- */
+const NO_COPY_SELECTOR = '.item-card .item-title, .item-card .item-body, .snippet-code-wrap, .activity-item, .event-item';
+
+function isInsideEditableField(target) {
+  return target.closest('input, textarea, [contenteditable="true"]') !== null;
+}
+
+document.addEventListener('copy', (e) => {
+  if (isInsideEditableField(e.target)) return; // nunca bloqueia campos de formulário
+  if (e.target.closest(NO_COPY_SELECTOR)) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('cut', (e) => {
+  if (isInsideEditableField(e.target)) return;
+  if (e.target.closest(NO_COPY_SELECTOR)) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('contextmenu', (e) => {
+  if (isInsideEditableField(e.target)) return;
+  if (e.target.closest(NO_COPY_SELECTOR)) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('selectstart', (e) => {
+  if (isInsideEditableField(e.target)) return;
+  if (e.target.closest(NO_COPY_SELECTOR)) {
+    e.preventDefault();
+  }
+});
+
+/* ---------------------------------------------------------------
+   12. INICIALIZAÇÃO DA APLICAÇÃO
+--------------------------------------------------------------- */
+let appInitialized = false;
+let clockInterval = null;
+
+async function initApp() {
+  if (appInitialized) return;
+  appInitialized = true;
+
+  try {
+    await db.open();
+  } catch (err) {
+    console.error('Erro ao abrir o banco de dados:', err);
+    showToast('Não foi possível acessar o armazenamento local do navegador.', 'error');
+    return;
+  }
+
+  updateGreeting();
+  renderSplashText();
+  tickClock();
+  clockInterval = setInterval(tickClock, 1000);
+
+  await Promise.all([
+    renderNotes(),
+    renderLinks(),
+    renderSnippets(),
+    renderActivities(),
+    updateDashboardStats()
+  ]);
+  renderRecommended();
+  await renderCalendar();
+  await renderEventsForSelectedDay();
+
+  // Registra a entrada na sessão como atividade do sistema (apenas se for a primeira visita do dia)
+  const lastVisitRaw = localStorageSafeGet('hub_last_visit');
+  const today = new Date().toDateString();
+  if (lastVisitRaw !== today) {
+    await logActivity('system', 'Entrou no Hub');
+    localStorageSafeSet('hub_last_visit', today);
+  }
+}
+
+// localStorage é usado apenas para um marcador trivial de "última visita do dia";
+// todos os dados reais (notas, links, atividades) ficam no IndexedDB via Dexie.
+function localStorageSafeGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function localStorageSafeSet(key, value) {
+  try { localStorage.setItem(key, value); } catch (e) { /* ambiente sem acesso a storage — ignora silenciosamente */ }
+}
+
+</script>
+</body>
+</html>
